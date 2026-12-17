@@ -1,0 +1,1288 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PISA DIGITAL — 5D | Сыныппен саяхатқа шығамыз!</title>
+  <style>
+    :root {
+      --bg-dark: #160326;
+      --bg-darker: #0e021a;
+      --neon-purple: #a855f7;
+      --neon-cyan: #22d3ee;
+      --neon-pink: #ec4899;
+      --neon-yellow: #fde047;
+      --emerald: #10b981;
+      --glass: rgba(255, 255, 255, 0.06);
+      --glass-border: rgba(168, 85, 247, 0.35);
+      --text-main: #ffffff;
+      --text-muted: #e9d5ff;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+      line-height: 1.5;
+    }
+
+    /* Ғарыштық фон */
+    .bg-glow {
+      position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0;
+    }
+    .blob {
+      position: absolute; border-radius: 9999px; filter: blur(120px); opacity: 0.25;
+    }
+    .blob-1 { width: 420px; height: 420px; background: var(--neon-purple); top: -140px; left: -140px; }
+    .blob-2 { width: 480px; height: 480px; background: var(--neon-cyan); top: 30%; right: -160px; opacity: 0.2; }
+    .blob-3 { width: 420px; height: 420px; background: var(--neon-pink); bottom: -80px; left: 30%; opacity: 0.2; }
+
+    /* Анимациялар */
+    @keyframes busBounce {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+    .bus-bounce { animation: busBounce 1.8s ease-in-out infinite; }
+    @keyframes wheelSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .wheel-spin { animation: wheelSpin 1.1s linear infinite; transform-origin: center; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+    .animate-fade { animation: fadeIn 0.35s ease; }
+    .animate-pulse { animation: pulse 2s infinite; }
+
+    /* Негізгі макет */
+    .app-wrap {
+      position: relative; z-index: 1; display: flex; flex-direction: column; min-height: 100vh;
+    }
+    main {
+      flex: 1; width: 100%; max-width: 1200px; margin: 0 auto; padding: 24px 16px;
+    }
+
+    /* HUD Жоғарғы панель */
+    header.hud {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(22, 3, 38, 0.85);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--glass-border);
+      padding: 12px 16px;
+    }
+    .hud-inner {
+      max-width: 1200px; margin: 0 auto;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .brand {
+      background: linear-gradient(90deg, var(--neon-cyan), var(--neon-purple), var(--neon-pink));
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      font-weight: 900; font-size: 1.2rem; letter-spacing: 0.05em; cursor: pointer;
+      display: flex; align-items: center; gap: 8px; border: none; background-color: transparent;
+    }
+    .hud-right { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 12px; border-radius: 999px; font-size: 0.85rem; font-weight: 700;
+      background: var(--glass); border: 1px solid rgba(255,255,255,0.14); color: #fff;
+    }
+    .pill-xp { background: rgba(168,85,247,0.22); border-color: rgba(168,85,247,0.5); color: #f3e8ff; }
+    .pill-demo { background: rgba(251,191,36,0.2); border-color: rgba(251,191,36,0.6); color: #fde68a; font-size: 0.72rem; }
+    .progress-bar-bg { width: 76px; height: 8px; background: rgba(255,255,255,0.12); border-radius: 999px; overflow: hidden; }
+    .progress-bar-fill { height: 100%; background: linear-gradient(90deg, var(--neon-cyan), var(--neon-pink)); transition: width 0.4s; }
+
+    /* Карточкалар және тор */
+    .card {
+      background: var(--glass); backdrop-filter: blur(14px);
+      border: 1px solid var(--glass-border); border-radius: 24px; padding: 22px;
+      box-shadow: 0 0 36px rgba(168, 85, 247, 0.14);
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; }
+    .grid-5 { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 14px; }
+    .hero-grid { display: grid; grid-template-columns: 1.2fr 0.9fr; gap: 28px; align-items: center; }
+    @media (max-width: 900px) { .hero-grid { grid-template-columns: 1fr; } }
+
+    /* Батырмалар */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 12px 22px; border-radius: 16px; border: 1px solid transparent;
+      font-weight: 800; font-size: 0.95rem; cursor: pointer; color: #fff;
+      transition: transform 0.15s ease, opacity 0.2s ease, box-shadow 0.2s ease;
+      background: rgba(255,255,255,0.1);
+    }
+    .btn:hover:not(:disabled) { transform: translateY(-2px); }
+    .btn:active:not(:disabled) { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary {
+      background: linear-gradient(90deg, var(--neon-purple), var(--neon-pink), var(--neon-cyan));
+      box-shadow: 0 0 24px rgba(236, 72, 153, 0.4);
+    }
+    .btn-cyan {
+      background: linear-gradient(90deg, var(--neon-cyan), var(--neon-purple));
+    }
+    .btn-success {
+      background: linear-gradient(90deg, #10b981, #06b6d4);
+    }
+    .btn-amber {
+      background: rgba(245, 158, 11, 0.2); border-color: rgba(251, 191, 36, 0.55); color: #fde68a;
+    }
+    .btn-outline {
+      background: rgba(34, 211, 238, 0.12); border-color: rgba(34, 211, 238, 0.45); color: #cffafe;
+    }
+    .btn-sm { padding: 7px 13px; border-radius: 11px; font-size: 0.82rem; }
+
+    /* Енгізу өрістері */
+    input[type="text"], input[type="number"], textarea {
+      width: 100%; padding: 11px 14px; border-radius: 14px;
+      background: rgba(14, 2, 26, 0.85); border: 1px solid rgba(168, 85, 247, 0.45);
+      color: #fff; font-size: 0.95rem; font-family: inherit; outline: none;
+    }
+    input[type="text"]:focus, input[type="number"]:focus, textarea:focus {
+      border-color: var(--neon-cyan); box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.2);
+    }
+    input[type="range"] {
+      width: 100%; height: 10px; accent-color: var(--neon-cyan); cursor: pointer;
+    }
+
+    /* Тақырыптар */
+    .badge-top {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 14px; border-radius: 999px; font-size: 0.78rem; font-weight: 800;
+      text-transform: uppercase; letter-spacing: 0.08em;
+      background: rgba(168, 85, 247, 0.2); border: 1px solid rgba(168, 85, 247, 0.45); color: #e9d5ff;
+    }
+    h1.hero-title {
+      font-size: clamp(2.2rem, 5vw, 3.8rem); font-weight: 900; line-height: 1.08; margin: 14px 0;
+    }
+    .gradient-text {
+      background: linear-gradient(90deg, var(--neon-cyan), var(--neon-purple), var(--neon-pink));
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .muted { color: var(--text-muted); opacity: 0.9; }
+    .text-sm { font-size: 0.88rem; }
+    .text-xs { font-size: 0.78rem; }
+    .mt-1 { margin-top: 6px; } .mt-2 { margin-top: 12px; } .mt-3 { margin-top: 18px; } .mt-4 { margin-top: 24px; }
+    .mb-1 { margin-bottom: 6px; } .mb-2 { margin-bottom: 12px; } .mb-3 { margin-bottom: 18px; }
+    .flex { display: flex; } .flex-wrap { flex-wrap: wrap; } .items-center { align-items: center; }
+    .justify-between { justify-content: space-between; } .justify-center { justify-content: center; }
+    .gap-2 { gap: 8px; } .gap-3 { gap: 12px; } .gap-4 { gap: 16px; }
+
+    /* Excel кестесі */
+    .excel-wrap {
+      background: var(--bg-darker); border: 1px solid rgba(16,185,129,0.45); border-radius: 22px; overflow: hidden;
+    }
+    .excel-bar {
+      display: flex; align-items: center; gap: 10px; padding: 12px 16px;
+      background: rgba(6, 78, 59, 0.45); border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    table.data-table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+    table.data-table th, table.data-table td {
+      padding: 11px 14px; border: 1px solid rgba(255,255,255,0.09); text-align: left;
+    }
+    table.data-table th { background: rgba(168,85,247,0.18); color: #cffafe; font-weight: 800; }
+    .cell-active { background: rgba(34,211,238,0.22) !important; box-shadow: inset 0 0 0 2px var(--neon-cyan); }
+    .cell-click { cursor: pointer; background: rgba(255,255,255,0.04); font-family: ui-monospace, monospace; }
+
+    /* Автобус салоны (30 орын) */
+    .seats-grid {
+      display: grid; grid-template-columns: repeat(10, 1fr); gap: 7px;
+      padding: 14px; border-radius: 18px; background: rgba(14,2,26,0.75); border: 1px solid rgba(168,85,247,0.35);
+    }
+    @media (max-width: 600px) { .seats-grid { grid-template-columns: repeat(6, 1fr); } }
+    .seat {
+      height: 36px; border-radius: 9px; display: flex; align-items: center; justify-content: center;
+      font-size: 0.78rem; font-weight: 900; transition: all 0.25s;
+    }
+    .seat-on {
+      background: linear-gradient(135deg, var(--neon-purple), var(--neon-cyan));
+      color: #fff; box-shadow: 0 0 10px rgba(34,211,238,0.45);
+    }
+    .seat-off {
+      background: rgba(255,255,255,0.04); border: 1px dashed rgba(255,255,255,0.22); color: rgba(255,255,255,0.3);
+    }
+
+    /* Хабарлама */
+    .feedback {
+      padding: 14px 16px; border-radius: 16px; font-weight: 700; display: flex; align-items: center; gap: 10px;
+    }
+    .feedback-ok { background: rgba(16,185,129,0.2); border: 1px solid #34d399; color: #a7f3d0; }
+    .feedback-err { background: rgba(236,72,153,0.2); border: 1px solid #f472b6; color: #fbcfe8; }
+
+    /* Drag & Drop аймақтар */
+    .drop-zone {
+      min-height: 120px; padding: 14px; border-radius: 18px;
+      border: 2px dashed rgba(168,85,247,0.55); background: rgba(88,28,135,0.18);
+    }
+    .drag-chip {
+      display: inline-flex; flex-wrap: wrap; align-items: center; gap: 10px;
+      padding: 10px 14px; border-radius: 14px; font-weight: 700; cursor: grab;
+      border: 1px solid rgba(253,224,71,0.6); background: rgba(250,204,21,0.16); color: #fef9c3;
+    }
+
+    /* Аватар */
+    .avatar-btn {
+      flex: 1; padding: 8px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.15);
+      background: rgba(255,255,255,0.05); cursor: pointer; display: flex; justify-content: center;
+    }
+    .avatar-btn.active { border-color: var(--neon-cyan); background: rgba(34,211,238,0.2); }
+    .avatar-circle {
+      width: 28px; height: 28px; border-radius: 999px; display: flex; align-items: center; justify-content: center;
+      font-weight: 900; font-size: 0.85rem; color: #fff;
+    }
+
+    /* Футер */
+    footer {
+      text-align: center; padding: 18px 16px; border-top: 1px solid rgba(255,255,255,0.1);
+      background: rgba(22,3,38,0.85); font-size: 0.8rem; color: rgba(233,213,255,0.8);
+    }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; color: #000 !important; }
+      .card { border: 1px solid #ccc; box-shadow: none; background: #fff; color: #000; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-glow">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+  </div>
+
+  <div class="app-wrap">
+    <header class="hud no-print" id="hud" style="display:none;"></header>
+    <main id="app" class="animate-fade"></main>
+    <footer class="no-print">
+      <div style="font-weight:800; color:#fff; margin-bottom:4px;">
+        PISA DIGITAL — 5D • Авторлық педагогикалық жоба • Абай Гүлзат Азаматқызы • №109 мектеп | Астана, 2026
+      </div>
+      <div>«PISA қағидаларына негізделген авторлық оқу ресурсы. Ресми PISA бағалау құралы емес».</div>
+    </footer>
+  </div>
+
+  <script>
+    // --- КҮЙ (STATE) ---
+    const BUS_COST = 66000;
+    const TICKET_COST = 1000;
+
+    const AVATARS = [
+      { id: 'astro', label: 'Ғарышкер', bg: 'linear-gradient(135deg,#a855f7,#22d3ee)', sym: '★' },
+      { id: 'cyber', label: 'Зерттеуші', bg: 'linear-gradient(135deg,#ec4899,#a855f7)', sym: '◆' },
+      { id: 'pilot', label: 'Навигатор', bg: 'linear-gradient(135deg,#22d3ee,#2563eb)', sym: '▲' },
+      { id: 'math', label: 'Сарапшы', bg: 'linear-gradient(135deg,#fbbf24,#ec4899)', sym: '●' }
+    ];
+
+    const STAGES = [
+      { id: 1, code: '1D', title: 'Дереккөзді түсіну', badge: 'Ақпарат сарапшысы', desc: 'Оқу сауаттылығы' },
+      { id: 2, code: '2D', title: 'Деректерді есептеу', badge: 'Excel шебері', desc: 'Электрондық кестелер' },
+      { id: 3, code: '3D', title: 'Динамикалық зерттеу', badge: 'Цифрлық зерттеуші', desc: 'Виртуалды зертхана' },
+      { id: 4, code: '4D', title: 'Дәлелді шешім', badge: 'Қаржы сарапшысы', desc: 'Өмірлік есеп' },
+      { id: 5, code: '5D', title: 'Даму және рефлексия', badge: 'Саналы саяхатшы', desc: 'Бурабай финал' }
+    ];
+
+    let state = {
+      screen: 'home', // home | mission | map | 1d | 2d | 3d | 4d | 5d | results | teacher
+      demoMode: false,
+      muted: false,
+      playerName: '',
+      avatarId: 'astro',
+      completed: { 1: false, 2: false, 3: false, 4: false, 5: false },
+      xp: 0,
+      errorCount: 0,
+      retryCount: 0,
+      // 1D
+      s1Items: { bus: 'bank', ticket: 'bank' },
+      s1Q2: '',
+      s1Q3: '',
+      s1Feedback: null,
+      draggingId: null,
+      // 2D
+      selectedCell: 'B5',
+      formulas: { B5: '', B6: '', B7: '' },
+      s2Solved: false,
+      s2Feedback: null,
+      // 3D
+      prediction: '',
+      predictionReason: '',
+      labUnlocked: false,
+      studentCount: 22,
+      experiments: [],
+      s3Reflection: '',
+      s3Feedback: null,
+      // 4D
+      s4Initial: '', s4New: '', s4Diff: '', s4Reason: '', s4Proposal: '',
+      s4Option: 'cheaper_bus',
+      s4SimBusCost: 66000,
+      s4Sent: false,
+      // 5D
+      ref1: '', ref2: '', ref3: '', ref4: '', ref5: '', lifeAnswer: '',
+      // Teacher scores
+      teacherScores: { d1: 0, d2: 0, d3: 0, d4: 0, d5: 0 }
+    };
+
+    // --- LOCAL STORAGE ---
+    function loadState() {
+      try {
+        const raw = localStorage.getItem('pisa_digital_5d_html_v1');
+        if (!raw) return;
+        const d = JSON.parse(raw);
+        Object.assign(state, d, { screen: 'home', demoMode: false });
+      } catch (e) {}
+    }
+
+    function saveState() {
+      if (state.demoMode) return;
+      try {
+        const copy = { ...state };
+        delete copy.screen;
+        delete copy.demoMode;
+        localStorage.setItem('pisa_digital_5d_html_v1', JSON.stringify(copy));
+      } catch (e) {}
+    }
+
+    // --- ДЫБЫС (Web Audio API) ---
+    function playSound(type) {
+      if (state.muted) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain); gain.connect(ctx.destination);
+        const now = ctx.currentTime;
+        if (type === 'click') {
+          osc.type = 'sine'; osc.frequency.setValueAtTime(620, now);
+          osc.frequency.exponentialRampToValueAtTime(840, now + 0.06);
+          gain.gain.setValueAtTime(0.08, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+          osc.start(now); osc.stop(now + 0.06);
+        } else if (type === 'success') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.setValueAtTime(659.25, now + 0.1);
+          osc.frequency.setValueAtTime(783.99, now + 0.2);
+          gain.gain.setValueAtTime(0.12, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+          osc.start(now); osc.stop(now + 0.45);
+        } else if (type === 'error') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(220, now);
+          osc.frequency.linearRampToValueAtTime(165, now + 0.18);
+          gain.gain.setValueAtTime(0.08, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+          osc.start(now); osc.stop(now + 0.22);
+        }
+      } catch (e) {}
+    }
+
+    // --- ҚАУІПСІЗ ФОРМУЛА ПАРСЕРІ (eval қолданылмайды) ---
+    function safeEvalFormula(rawFormula, cellValues) {
+      if (!rawFormula || typeof rawFormula !== 'string') return { ok: false, error: 'Бос өрнек' };
+      let expr = rawFormula.trim().toUpperCase();
+      if (!expr.startsWith('=')) return { ok: false, error: 'Формула «=» белгісінен басталуы керек' };
+      expr = expr.slice(1).replace(/\s+/g, '');
+      if (!expr) return { ok: false, error: 'Формула бос' };
+
+      const allowed = ['B2', 'B3', 'B4', 'B5', 'B6', 'B7'];
+      const replaced = expr.replace(/B[0-9]+/g, (m) => {
+        if (!allowed.includes(m)) return 'INVALID';
+        const v = cellValues[m];
+        if (typeof v !== 'number' || Number.isNaN(v)) return 'UNDEF';
+        return '(' + v + ')';
+      });
+      if (replaced.includes('INVALID')) return { ok: false, error: 'Қате ұяшық сілтемесі' };
+      if (replaced.includes('UNDEF')) return { ok: false, error: 'Алдыңғы ұяшық есептелмеген' };
+      if (/[^0-9+\-*/().]/.test(replaced)) return { ok: false, error: 'Рұқсат етілмеген таңба бар' };
+
+      let pos = 0;
+      const peek = () => replaced[pos];
+      const consume = () => replaced[pos++];
+
+      const parseNum = () => {
+        const s = pos;
+        while (pos < replaced.length && /[0-9.]/.test(replaced[pos])) pos++;
+        const v = parseFloat(replaced.slice(s, pos));
+        if (Number.isNaN(v)) throw new Error('Сан қатесі');
+        return v;
+      };
+      const parseFactor = () => {
+        if (peek() === '+') { consume(); return parseFactor(); }
+        if (peek() === '-') { consume(); return -parseFactor(); }
+        if (peek() === '(') {
+          consume();
+          const v = parseExpr();
+          if (peek() !== ')') throw new Error('Жақша жабылмаған');
+          consume();
+          return v;
+        }
+        return parseNum();
+      };
+      const parseTerm = () => {
+        let left = parseFactor();
+        while (peek() === '*' || peek() === '/') {
+          const op = consume();
+          const right = parseFactor();
+          if (op === '*') left *= right;
+          else {
+            if (right === 0) throw new Error('Нөлге бөлуге болмайды');
+            left /= right;
+          }
+        }
+        return left;
+      };
+      const parseExpr = () => {
+        let left = parseTerm();
+        while (peek() === '+' || peek() === '-') {
+          const op = consume();
+          const right = parseTerm();
+          left = op === '+' ? left + right : left - right;
+        }
+        return left;
+      };
+
+      try {
+        const res = parseExpr();
+        if (pos !== replaced.length) return { ok: false, error: 'Синтаксистік қате' };
+        if (!Number.isFinite(res)) return { ok: false, error: 'Шексіз нәтиже' };
+        return { ok: true, value: Math.round(res * 100) / 100 };
+      } catch (err) {
+        return { ok: false, error: err.message || 'Формула қатесі' };
+      }
+    }
+
+    function fmt(num) {
+      if (typeof num !== 'number' || Number.isNaN(num)) return '0';
+      const rounded = Math.round(num * 100) / 100;
+      const parts = rounded.toString().split('.');
+      parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+      return parts.join(',');
+    }
+
+    function getProgress() {
+      const done = Object.values(state.completed).filter(Boolean).length;
+      return Math.round((done / 5) * 100);
+    }
+
+    function completeStage(num) {
+      if (!state.completed[num]) {
+        state.completed[num] = true;
+        if (!state.demoMode) state.xp += 20;
+        playSound('success');
+        saveState();
+      }
+    }
+
+    function nav(screen) {
+      playSound('click');
+      state.screen = screen;
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function busSVG(passengers = 22) {
+      let pax = '';
+      for (let i = 0; i < 5; i++) {
+        if (passengers >= (i + 1) * 4) {
+          const cx = 111 + i * 62;
+          const x1 = 99 + i * 62;
+          const x2 = 123 + i * 62;
+          pax += `<circle cx="${cx}" cy="112" r="9" fill="#EC4899" opacity="0.9"/><path d="M${x1} 138C${x1} 127 ${x2} 127 ${x2} 138" fill="#A855F7"/>`;
+        }
+      }
+      return `
+      <svg viewBox="0 0 540 250" style="width:100%;height:auto;" fill="none">
+        <defs>
+          <linearGradient id="bb" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#FDE047"/><stop offset="55%" stop-color="#FACC15"/><stop offset="100%" stop-color="#CA8A04"/>
+          </linearGradient>
+          <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#22D3EE" stop-opacity="0.85"/><stop offset="100%" stop-color="#1E1B4B" stop-opacity="0.95"/>
+          </linearGradient>
+          <linearGradient id="nr" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#A855F7" stop-opacity="0"/><stop offset="50%" stop-color="#22D3EE" stop-opacity="0.95"/><stop offset="100%" stop-color="#EC4899" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+        <ellipse cx="270" cy="214" rx="215" ry="16" fill="#000" fill-opacity="0.5"/>
+        <line x1="20" y1="224" x2="520" y2="224" stroke="url(#nr)" stroke-width="4" stroke-linecap="round"/>
+        <g class="bus-bounce">
+          <rect x="65" y="65" width="405" height="130" rx="28" fill="url(#bb)" stroke="#FEF08A" stroke-width="2.5"/>
+          <rect x="145" y="52" width="140" height="16" rx="8" fill="#EAB308"/>
+          <rect x="85" y="84" width="52" height="54" rx="10" fill="url(#bg)" stroke="#67E8F9" stroke-width="1.5"/>
+          <rect x="147" y="84" width="52" height="54" rx="10" fill="url(#bg)" stroke="#67E8F9" stroke-width="1.5"/>
+          <rect x="209" y="84" width="52" height="54" rx="10" fill="url(#bg)" stroke="#67E8F9" stroke-width="1.5"/>
+          <rect x="271" y="84" width="52" height="54" rx="10" fill="url(#bg)" stroke="#67E8F9" stroke-width="1.5"/>
+          <rect x="333" y="84" width="52" height="54" rx="10" fill="url(#bg)" stroke="#67E8F9" stroke-width="1.5"/>
+          <path d="M398 84H445C454 84 461 91 463 100L467 138H398V84Z" fill="url(#bg)" stroke="#67E8F9" stroke-width="1.5"/>
+          ${pax}
+          <rect x="65" y="152" width="405" height="10" fill="#A855F7"/>
+          <rect x="65" y="162" width="405" height="4" fill="#22D3EE"/>
+          <text x="195" y="183" fill="#160326" font-size="14" font-weight="900" letter-spacing="2">PISA DIGITAL • 5D</text>
+          <path d="M468 170L535 152V195L468 182Z" fill="#FEF08A" opacity="0.22"/>
+          <circle cx="465" cy="176" r="7" fill="#FFF"/>
+          <rect x="63" y="166" width="8" height="20" rx="4" fill="#EC4899"/>
+          <g transform="translate(150,195)">
+            <circle r="28" fill="#1E1B4B" stroke="#22D3EE" stroke-width="3"/>
+            <g class="wheel-spin"><circle r="14" fill="#A855F7"/><line x1="-14" y1="0" x2="14" y2="0" stroke="#FFF" stroke-width="2.5"/><line x1="0" y1="-14" x2="0" y2="14" stroke="#FFF" stroke-width="2.5"/></g>
+            <circle r="5" fill="#FDE047"/>
+          </g>
+          <g transform="translate(388,195)">
+            <circle r="28" fill="#1E1B4B" stroke="#22D3EE" stroke-width="3"/>
+            <g class="wheel-spin"><circle r="14" fill="#A855F7"/><line x1="-14" y1="0" x2="14" y2="0" stroke="#FFF" stroke-width="2.5"/><line x1="0" y1="-14" x2="0" y2="14" stroke="#FFF" stroke-width="2.5"/></g>
+            <circle r="5" fill="#FDE047"/>
+          </g>
+        </g>
+      </svg>`;
+    }
+
+    // --- SVG СЫЗЫҚТЫҚ ГРАФИК (3D зертхана) ---
+    function lineChartSVG(activeN) {
+      const w = 520, h = 210, padL = 52, padR = 20, padT = 16, padB = 30;
+      const minN = 5, maxN = 30, minY = 2000, maxY = 15000;
+      const sx = (n) => padL + ((n - minN) / (maxN - minN)) * (w - padL - padR);
+      const sy = (y) => h - padB - ((y - minY) / (maxY - minY)) * (h - padT - padB);
+      let pts = [];
+      for (let n = minN; n <= maxN; n++) {
+        const y = Math.min(maxY, BUS_COST / n + TICKET_COST);
+        pts.push(`${sx(n).toFixed(1)},${sy(y).toFixed(1)}`);
+      }
+      const clampedN = Math.max(minN, Math.min(maxN, activeN));
+      const curY = Math.min(maxY, BUS_COST / activeN + TICKET_COST);
+      return `
+      <svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;">
+        ${[3000, 6000, 9000, 12000, 15000].map(v => `
+          <line x1="${padL}" y1="${sy(v)}" x2="${w - padR}" y2="${sy(v)}" stroke="rgba(255,255,255,0.1)" stroke-dasharray="3 3"/>
+          <text x="${padL - 6}" y="${sy(v) + 4}" fill="#e9d5ff" font-size="10" text-anchor="end">${v}</text>
+        `).join('')}
+        ${[5, 10, 15, 20, 25, 30].map(n => `
+          <text x="${sx(n)}" y="${h - 10}" fill="#e9d5ff" font-size="10" text-anchor="middle">${n}</text>
+        `).join('')}
+        <polyline fill="none" stroke="#22D3EE" stroke-width="3" points="${pts.join(' ')}"/>
+        <line x1="${sx(clampedN)}" y1="${padT}" x2="${sx(clampedN)}" y2="${h - padB}" stroke="#EC4899" stroke-width="2" stroke-dasharray="4 4"/>
+        <circle cx="${sx(clampedN)}" cy="${sy(curY)}" r="5" fill="#FDE047" stroke="#160326" stroke-width="2"/>
+      </svg>`;
+    }
+
+    // --- HUD ---
+    function renderHUD() {
+      const hud = document.getElementById('hud');
+      if (state.screen === 'home') { hud.style.display = 'none'; return; }
+      hud.style.display = 'block';
+      const av = AVATARS.find(a => a.id === state.avatarId) || AVATARS[0];
+      const prog = getProgress();
+      hud.innerHTML = `
+        <div class="hud-inner">
+          <div class="flex items-center gap-2">
+            <button class="brand" onclick="nav('home')">🧭 PISA DIGITAL — 5D</button>
+            ${state.demoMode ? '<span class="pill pill-demo animate-pulse">ДЕМО РЕЖИМ</span>' : ''}
+          </div>
+          <div class="hud-right">
+            <span class="pill">
+              <span class="avatar-circle" style="background:${av.bg};width:22px;height:22px;font-size:0.75rem;">${av.sym}</span>
+              ${escapeHtml(state.playerName || 'Саяхатшы')}
+            </span>
+            <span class="pill pill-xp">✨ ${state.xp} XP</span>
+            <span class="pill">
+              <span class="progress-bar-bg"><span class="progress-bar-fill" style="width:${prog}%"></span></span>
+              ${prog}%
+            </span>
+            <button class="btn btn-sm" onclick="nav('map')">Карта</button>
+            <button class="btn btn-sm" onclick="toggleMute()" title="Дыбыс">${state.muted ? '🔇' : '🔊'}</button>
+            <button class="btn btn-sm" onclick="toggleFS()" title="Толық экран">⛶</button>
+          </div>
+        </div>`;
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+    function toggleMute() { state.muted = !state.muted; renderHUD(); saveState(); }
+    function toggleFS() {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(()=>{});
+      else document.exitFullscreen?.().catch(()=>{});
+    }
+
+    // --- ЭКРАНДАР ---
+    function renderHome() {
+      return `
+      <div class="hero-grid mt-3">
+        <div>
+          <span class="badge-top">✨ Информатика • 8-сынып • Электрондық кестелер</span>
+          <h1 class="hero-title">
+            <span style="display:block;color:#fff;">«СЫНЫППЕН</span>
+            <span class="gradient-text">САЯХАТҚА ШЫҒАМЫЗ!»</span>
+          </h1>
+          <p class="muted" style="font-size:1.15rem;max-width:560px;">
+            Саяхат бюджетін жоспарла. Есепте. Зертте. Шешім қабылда.
+          </p>
+
+          <div class="card mt-4">
+            <div class="grid-2">
+              <div>
+                <div class="text-xs mb-1" style="color:#67e8f9;font-weight:800;text-transform:uppercase;">Оқушының лақап аты</div>
+                <input type="text" id="playerNameInput" value="${escapeHtml(state.playerName)}" placeholder="Мысалы: Аружан немесе Санжар" oninput="state.playerName=this.value;saveState();" />
+              </div>
+              <div>
+                <div class="text-xs mb-1" style="color:#67e8f9;font-weight:800;text-transform:uppercase;">Аватарды таңда</div>
+                <div class="flex gap-2">
+                  ${AVATARS.map(a => `
+                    <button class="avatar-btn ${state.avatarId === a.id ? 'active' : ''}" onclick="state.avatarId='${a.id}';playSound('click');saveState();render();">
+                      <span class="avatar-circle" style="background:${a.bg}">${a.sym}</span>
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-3 mt-3">
+              <button class="btn btn-primary" style="flex:1;min-width:200px;padding:15px 22px;font-size:1.05rem;" onclick="state.demoMode=false;nav('mission');">▶ Саяхатты бастау</button>
+              <button class="btn btn-amber" onclick="state.demoMode=true;nav('map');">👁 Демонстрация</button>
+              <button class="btn btn-outline" onclick="nav('teacher');">⚙ Мұғалім панелі</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="background:linear-gradient(180deg,rgba(88,28,135,0.45),rgba(22,3,38,0.92));border-color:rgba(34,211,238,0.4);">
+          <div class="flex justify-between items-center text-xs mb-2" style="color:#67e8f9;font-weight:800;">
+            <span>● БАҒЫТ: АСТАНА → БУРАБАЙ</span>
+            <span class="pill" style="font-size:0.7rem;padding:3px 9px;">5D VIRTUAL WORLD</span>
+          </div>
+          ${busSVG(22)}
+          <div class="grid-3 mt-2">
+            <div class="card" style="padding:12px;text-align:center;">
+              <div class="text-xs muted">Автобус</div>
+              <div style="font-weight:900;color:#fde047;">66 000 ₸</div>
+            </div>
+            <div class="card" style="padding:12px;text-align:center;">
+              <div class="text-xs muted">Оқушы</div>
+              <div style="font-weight:900;color:#22d3ee;">22 адам</div>
+            </div>
+            <div class="card" style="padding:12px;text-align:center;">
+              <div class="text-xs muted">Билет</div>
+              <div style="font-weight:900;color:#f472b6;">1 000 ₸</div>
+            </div>
+          </div>
+        </div>
+      </div>`;
+    }
+
+    function renderMission() {
+      return `
+      <div style="max-width:960px;margin:0 auto;">
+        <div style="text-align:center;" class="mb-3">
+          <span class="badge-top">Сюжеттік кіріспе</span>
+          <h2 style="font-size:2.1rem;font-weight:900;margin-top:8px;">Жаңа миссия келді!</h2>
+        </div>
+        <div class="grid-2" style="align-items:center;">
+          <div class="card" style="background:#0e021a;border:4px solid rgba(168,85,247,0.45);border-radius:30px;">
+            <div class="flex items-center justify-between mb-3" style="border-bottom:1px solid rgba(255,255,255,0.1);padding-bottom:10px;">
+              <div class="flex items-center gap-2">
+                <div class="avatar-circle" style="background:linear-gradient(135deg,#a855f7,#22d3ee);width:36px;height:36px;">СЖ</div>
+                <div>
+                  <div style="font-weight:800;font-size:0.9rem;">Сынып жетекшісі</div>
+                  <div class="text-xs" style="color:#34d399;">Желіде • қазір</div>
+                </div>
+              </div>
+              <span>💬</span>
+            </div>
+            <div style="background:rgba(168,85,247,0.2);border:1px solid rgba(168,85,247,0.4);border-radius:18px;padding:18px;line-height:1.65;">
+              <p style="color:#67e8f9;font-weight:800;margin-bottom:8px;">Сәлем, балалар!</p>
+              <p>Біздің сынып <strong>Бурабайға</strong> саяхатқа шығуды жоспарлап отыр. Саяхатқа <strong style="color:#22d3ee;">22 оқушы</strong> қатысады.</p>
+              <p class="mt-2">Автобусты жалдау құны — <strong style="color:#fde047;">66 000 теңге</strong>.<br/>Музейге кіру билетінің құны — әр оқушыға <strong style="color:#f472b6;">1 000 теңге</strong>.</p>
+              <p class="mt-2" style="font-weight:700;">Сыныптағы әр оқушы қанша ақша алып келуі керек?<br/>Саған саяхат бюджетін есептеу тапсырылды!</p>
+            </div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <div class="card flex items-center gap-3" style="border-color:rgba(253,224,71,0.45);">
+              <span style="font-size:2rem;">🚌</span>
+              <div><div class="text-xs" style="color:#fde047;font-weight:800;">ОРТАҚ ШЫҒЫН</div><div style="font-size:1.45rem;font-weight:900;">66 000 ₸</div><div class="text-xs muted">Автобусты жалдау құны</div></div>
+            </div>
+            <div class="card flex items-center gap-3" style="border-color:rgba(34,211,238,0.45);">
+              <span style="font-size:2rem;">👥</span>
+              <div><div class="text-xs" style="color:#22d3ee;font-weight:800;">ҚАТЫСУШЫЛАР</div><div style="font-size:1.45rem;font-weight:900;">22 оқушы</div><div class="text-xs muted">8-сынып оқушылары</div></div>
+            </div>
+            <div class="card flex items-center gap-3" style="border-color:rgba(236,72,153,0.45);">
+              <span style="font-size:2rem;">🎫</span>
+              <div><div class="text-xs" style="color:#f472b6;font-weight:800;">ЖЕКЕ ШЫҒЫН</div><div style="font-size:1.45rem;font-weight:900;">1 000 ₸</div><div class="text-xs muted">Музей билеті (1 оқушыға)</div></div>
+            </div>
+            <button class="btn btn-primary" style="width:100%;padding:15px;" onclick="nav('map')">Миссияны қабылдау →</button>
+          </div>
+        </div>
+      </div>`;
+    }
+
+    function renderMap() {
+      return `
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+        <div>
+          <h2 style="font-size:2rem;font-weight:900;">Авторлық 5D Саяхат Картасы</h2>
+          <p class="muted text-sm">${state.demoMode ? 'Демо режим: кез келген кезеңді еркін аша аласыз.' : 'Әр кезеңді ретімен орындап, Бурабайға жет!'}</p>
+        </div>
+        ${state.demoMode ? `
+          <div class="flex gap-2">
+            <button class="btn btn-amber btn-sm" onclick="nav('3d')">3D Зертхананы ашу</button>
+            <button class="btn btn-sm" onclick="state.demoMode=false;nav('home')">Демодан шығу</button>
+          </div>` : ''}
+      </div>
+
+      <div class="grid-5 mt-3">
+        ${STAGES.map((st, idx) => {
+          const done = state.completed[st.id];
+          const unlocked = state.demoMode || st.id === 1 || state.completed[st.id - 1] || done;
+          return `
+          <button ${!unlocked ? 'disabled' : ''} onclick="nav('${st.id}d')" class="card" style="text-align:left;cursor:${unlocked ? 'pointer' : 'not-allowed'};opacity:${unlocked ? 1 : 0.45};border-color:${done ? '#34d399' : unlocked ? '#22d3ee' : 'rgba(255,255,255,0.12)'};display:flex;flex-direction:column;justify-content:space-between;min-height:190px;">
+            <div class="flex justify-between items-center" style="width:100%;">
+              <span class="pill" style="background:${done ? '#10b981' : 'linear-gradient(90deg,#22d3ee,#a855f7)'};border:none;color:${done ? '#160326' : '#fff'};">${st.code}</span>
+              <span>${done ? '✅' : unlocked ? '➔' : '🔒'}</span>
+            </div>
+            <div>
+              <div style="font-weight:900;font-size:1.05rem;color:#fff;">${st.title}</div>
+              <div class="text-xs muted mt-1">${st.desc}</div>
+            </div>
+            <div class="flex justify-between text-xs" style="border-top:1px solid rgba(255,255,255,0.1);padding-top:8px;width:100%;">
+              <span style="color:#22d3ee;font-weight:800;">+20 XP</span>
+              <span class="muted">${idx + 1}-аялдама</span>
+            </div>
+          </button>`;
+        }).join('')}
+      </div>
+
+      <div class="card mt-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div class="text-xs muted">Қазіргі прогресс</div>
+          <div style="font-size:1.5rem;font-weight:900;">${getProgress()}% • ${state.xp} XP</div>
+        </div>
+        <button class="btn btn-primary" onclick="nav('results')">🏆 Нәтижелер мен марапаттар</button>
+      </div>`;
+    }
+
+    // --- 1D ---
+    function setS1Item(id, zone) {
+      state.s1Items[id] = zone;
+      playSound('click');
+      render();
+    }
+    function check1D() {
+      state.retryCount++;
+      const sortOk = state.s1Items.bus === 'common' && state.s1Items.ticket === 'personal';
+      const q2Ok = state.s1Q2 === 'B';
+      const q3Ok = state.s1Q3 === 'B';
+      if (sortOk && q2Ok && q3Ok) {
+        state.s1Feedback = { ok: true, text: 'Керемет! Сен қажетті деректерді анықтадың! (+20 XP)' };
+        completeStage(1);
+      } else {
+        state.errorCount++; playSound('error');
+        if (!sortOk) state.s1Feedback = { ok: false, text: 'Топтастыруға қайта қара: қай шығын барлық сыныпқа ортақ, ал қайсысы әр оқушыға жеке?' };
+        else if (!q2Ok) state.s1Feedback = { ok: false, text: '2-сұраққа мұқият бол: автобус жалдау ақысы бір рет кімге төленеді?' };
+        else state.s1Feedback = { ok: false, text: '3-сұрақты ойлап көр: оқушы саны азайса, автобустың бағасы өзгере ме?' };
+      }
+      render();
+    }
+
+    function render1D() {
+      return `
+      <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
+        <div><span class="text-xs" style="color:#22d3ee;font-weight:900;">1D • ОҚУ САУАТТЫЛЫҒЫ</span><h2 style="font-size:1.9rem;font-weight:900;">Дереккөзді түсіну</h2></div>
+        <button class="btn btn-sm" onclick="nav('map')">← Картаға оралу</button>
+      </div>
+
+      <div class="card mb-3 text-sm" style="background:rgba(168,85,247,0.14);">
+        <strong>Шарт:</strong> Бурабайға 22 оқушы барады. Автобусты жалдау құны — <strong>66 000 теңге</strong>. Музейге кіру билеті — әр оқушыға <strong>1 000 теңге</strong>.
+      </div>
+
+      <div class="card mb-3">
+        <h3 class="mb-2" style="font-weight:900;">1-тапсырма. Саяхат шығындарын дұрыс топтастыр</h3>
+        <div class="flex flex-wrap gap-2 mb-3" style="min-height:48px;">
+          ${state.s1Items.bus === 'bank' ? `
+            <div class="drag-chip" draggable="true" ondragstart="state.draggingId='bus'">
+              <span>🚌 Автобус жалдау — 66 000 ₸</span>
+              <button class="btn btn-sm" style="background:#7e22ce;" onclick="setS1Item('bus','common')">Ортақ</button>
+              <button class="btn btn-sm" style="background:#be185d;" onclick="setS1Item('bus','personal')">Жеке</button>
+            </div>` : ''}
+          ${state.s1Items.ticket === 'bank' ? `
+            <div class="drag-chip" draggable="true" ondragstart="state.draggingId='ticket'" style="border-color:rgba(244,114,182,0.6);background:rgba(236,72,153,0.18);color:#fce7f3;">
+              <span>🎫 Музей билеті — 1 000 ₸</span>
+              <button class="btn btn-sm" style="background:#7e22ce;" onclick="setS1Item('ticket','common')">Ортақ</button>
+              <button class="btn btn-sm" style="background:#be185d;" onclick="setS1Item('ticket','personal')">Жеке</button>
+            </div>` : ''}
+        </div>
+        <div class="grid-2">
+          <div class="drop-zone" ondragover="event.preventDefault()" ondrop="if(state.draggingId){setS1Item(state.draggingId,'common');state.draggingId=null;}">
+            <div style="font-weight:800;color:#e9d5ff;margin-bottom:8px;">1. Барлық сыныпқа ортақ шығын</div>
+            ${state.s1Items.bus === 'common' ? `<div class="drag-chip mb-1">🚌 Автобус — 66 000 ₸ <button class="btn btn-sm" onclick="setS1Item('bus','bank')">✕</button></div>` : ''}
+            ${state.s1Items.ticket === 'common' ? `<div class="drag-chip mb-1">🎫 Билет — 1 000 ₸ <button class="btn btn-sm" onclick="setS1Item('ticket','bank')">✕</button></div>` : ''}
+          </div>
+          <div class="drop-zone" style="border-color:rgba(236,72,153,0.55);background:rgba(131,24,67,0.18);" ondragover="event.preventDefault()" ondrop="if(state.draggingId){setS1Item(state.draggingId,'personal');state.draggingId=null;}">
+            <div style="font-weight:800;color:#fbcfe8;margin-bottom:8px;">2. Әр оқушының жеке шығыны</div>
+            ${state.s1Items.bus === 'personal' ? `<div class="drag-chip mb-1">🚌 Автобус — 66 000 ₸ <button class="btn btn-sm" onclick="setS1Item('bus','bank')">✕</button></div>` : ''}
+            ${state.s1Items.ticket === 'personal' ? `<div class="drag-chip mb-1">🎫 Билет — 1 000 ₸ <button class="btn btn-sm" onclick="setS1Item('ticket','bank')">✕</button></div>` : ''}
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2 mb-3">
+        <div class="card">
+          <h3 class="mb-2" style="font-weight:900;">2-тапсырма. Автобустың 66 000 теңге құны кімге арналған?</h3>
+          ${[['A','Бір оқушыға'],['B','Барлық сыныпқа'],['C','Тек мұғалімге']].map(([k,t]) => `
+            <button class="btn mb-1" style="width:100%;justify-content:flex-start;${state.s1Q2===k?'border-color:#22d3ee;background:rgba(34,211,238,0.22);':''}" onclick="state.s1Q2='${k}';render();">${k}. ${t}</button>
+          `).join('')}
+        </div>
+        <div class="card">
+          <h3 class="mb-2" style="font-weight:900;">3-тапсырма. Оқушылар саны азайса, қандай шығынның жалпы сомасы өзгермейді?</h3>
+          ${[['A','Барлық музей билеттерінің жалпы құны'],['B','Автобусты жалдау құны'],['C','Саяхаттың жалпы шығыны']].map(([k,t]) => `
+            <button class="btn mb-1" style="width:100%;justify-content:flex-start;${state.s1Q3===k?'border-color:#22d3ee;background:rgba(34,211,238,0.22);':''}" onclick="state.s1Q3='${k}';render();">${k}. ${t}</button>
+          `).join('')}
+        </div>
+      </div>
+
+      ${state.s1Feedback ? `<div class="feedback ${state.s1Feedback.ok ? 'feedback-ok' : 'feedback-err'} mb-3">${state.s1Feedback.ok ? '⭐' : '⚠️'} ${state.s1Feedback.text}</div>` : ''}
+      <div class="flex flex-wrap justify-between gap-2">
+        <button class="btn btn-cyan" onclick="check1D()">Тексеру</button>
+        ${(state.completed[1] || state.demoMode) ? `<button class="btn btn-success" onclick="nav('2d')">2D кезеңіне өту →</button>` : ''}
+      </div>`;
+    }
+
+    // --- 2D ---
+    function evalExcel() {
+      const base = { B2: 66000, B3: 22, B4: 1000 };
+      const r5 = safeEvalFormula(state.formulas.B5, base);
+      const r6 = safeEvalFormula(state.formulas.B6, { ...base, B5: r5.ok ? r5.value : undefined });
+      const r7 = safeEvalFormula(state.formulas.B7, { ...base, B5: r5.ok ? r5.value : undefined, B6: r6.ok ? r6.value : undefined });
+      return { r5, r6, r7 };
+    }
+    function check2D() {
+      state.retryCount++;
+      const { r5, r6, r7 } = evalExcel();
+      const ok5 = r5.ok && Math.abs(r5.value - 3000) < 0.01;
+      const ok6 = r6.ok && Math.abs(r6.value - 4000) < 0.01;
+      const ok7 = r7.ok && Math.abs(r7.value - 88000) < 0.01;
+      if (ok5 && ok6 && ok7) {
+        state.s2Solved = true;
+        state.s2Feedback = { ok: true, text: 'Тамаша! Барлық формулалар дұрыс есептелді! (+20 XP)' };
+        completeStage(2);
+      } else {
+        state.errorCount++; playSound('error');
+        if (!ok5) state.s2Feedback = { ok: false, text: 'B5 ұяшығын тексер: автобус құнын барлық қатысушыға қалай тең бөлеміз?' };
+        else if (!ok6) state.s2Feedback = { ok: false, text: 'B6 ұяшығын тексер: бір оқушының жол ақысына билет бағасын қосу керек.' };
+        else state.s2Feedback = { ok: false, text: 'B7 ұяшығын тексер: сыныптың жалпы шығыны = автобус + барлық билеттер құны.' };
+      }
+      render();
+    }
+
+    function render2D() {
+      const { r5, r6, r7 } = evalExcel();
+      const cellRes = { B5: r5, B6: r6, B7: r7 };
+      return `
+      <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
+        <div><span class="text-xs" style="color:#a855f7;font-weight:900;">2D • ЭЛЕКТРОНДЫҚ КЕСТЕЛЕР</span><h2 style="font-size:1.9rem;font-weight:900;">Деректерді есептеу</h2></div>
+        <button class="btn btn-sm" onclick="nav('map')">← Картаға оралу</button>
+      </div>
+
+      <div class="excel-wrap mb-3">
+        <div class="excel-bar">
+          <span class="pill" style="color:#6ee7b7;border-color:#10b981;font-family:monospace;">${state.selectedCell}</span>
+          <span style="font-family:monospace;color:#34d399;font-weight:900;font-size:1.1rem;">fx</span>
+          <input type="text" id="fxInput" value="${escapeHtml(state.formulas[state.selectedCell] || '')}" placeholder="Формула жазыңыз, мысалы: =B2/B3" oninput="state.formulas[state.selectedCell]=this.value;updateExcelPreview();" />
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="data-table">
+            <thead><tr><th style="width:46px;text-align:center;"></th><th>A</th><th>B</th></tr></thead>
+            <tbody>
+              <tr style="font-weight:900;"><td>1</td><td>Көрсеткіш</td><td>Мәні</td></tr>
+              <tr><td>2</td><td>Автобус құны</td><td>66000</td></tr>
+              <tr><td>3</td><td>Оқушылар саны</td><td>22</td></tr>
+              <tr><td>4</td><td>Бір билет құны</td><td>1000</td></tr>
+              ${[['5','Бір оқушының жол ақысы','B5'],['6','Бір оқушының жалпы шығыны','B6'],['7','Сыныптың жалпы шығыны','B7']].map(([row,lbl,cid]) => {
+                const res = cellRes[cid];
+                const txt = state.formulas[cid] ? (res.ok ? fmt(res.value) + ' ₸' : res.error) : 'Формула енгіз';
+                return `<tr>
+                  <td>${row}</td>
+                  <td>${lbl}</td>
+                  <td id="cell_${cid}" class="cell-click ${state.selectedCell===cid?'cell-active':''}" onclick="state.selectedCell='${cid}';render();">
+                    <span style="color:${res.ok?'#6ee7b7':'#d8b4fe'};font-weight:700;">${txt}</span>
+                  </td>
+                </tr>`;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      ${state.s2Feedback ? `<div class="feedback ${state.s2Feedback.ok ? 'feedback-ok' : 'feedback-err'} mb-3">${state.s2Feedback.ok ? '✅' : '⚠️'} ${state.s2Feedback.text}</div>` : ''}
+
+      ${(state.s2Solved || state.demoMode) ? `
+      <div class="card mb-3">
+        <h3 class="mb-2" style="font-weight:900;">Бір оқушының шығын құрылымы</h3>
+        <div style="display:flex;align-items:flex-end;gap:24px;height:140px;padding:10px 20px 0;">
+          <div style="flex:1;text-align:center;">
+            <div style="height:90px;background:#22d3ee;border-radius:10px 10px 0 0;"></div>
+            <div class="text-xs mt-1"><strong>Жол ақысы</strong><br/>3 000 ₸</div>
+          </div>
+          <div style="flex:1;text-align:center;">
+            <div style="height:30px;background:#ec4899;border-radius:10px 10px 0 0;"></div>
+            <div class="text-xs mt-1"><strong>Билет</strong><br/>1 000 ₸</div>
+          </div>
+          <div style="flex:1;text-align:center;">
+            <div style="height:120px;background:#a855f7;border-radius:10px 10px 0 0;"></div>
+            <div class="text-xs mt-1"><strong>Барлығы</strong><br/>4 000 ₸</div>
+          </div>
+        </div>
+      </div>` : ''}
+
+      <div class="flex flex-wrap justify-between gap-2">
+        <button class="btn btn-cyan" onclick="check2D()">Тексеру</button>
+        ${(state.completed[2] || state.demoMode) ? `<button class="btn btn-success" onclick="nav('3d')">3D Виртуалды зертхана →</button>` : ''}
+      </div>`;
+    }
+
+    function updateExcelPreview() {
+      const { r5, r6, r7 } = evalExcel();
+      const map = { B5: r5, B6: r6, B7: r7 };
+      ['B5','B6','B7'].forEach(cid => {
+        const el = document.getElementById('cell_' + cid);
+        if (!el) return;
+        const res = map[cid];
+        const txt = state.formulas[cid] ? (res.ok ? fmt(res.value) + ' ₸' : res.error) : 'Формула енгіз';
+        el.innerHTML = `<span style="color:${res.ok?'#6ee7b7':'#d8b4fe'};font-weight:700;">${txt}</span>`;
+      });
+    }
+
+    // --- 3D ---
+    function recordExp() {
+      const n = state.studentCount;
+      if (state.experiments.some(e => e.n === n)) {
+        state.s3Feedback = { ok: false, text: n + ' оқушыға арналған тәжірибе тіркелген. Басқа санды таңда!' };
+        render(); return;
+      }
+      const fare = BUS_COST / n;
+      const per = fare + TICKET_COST;
+      const total = BUS_COST + TICKET_COST * n;
+      state.experiments.push({ n, fare, ticket: TICKET_COST, per, total, diff: per - 4000 });
+      state.experiments.sort((a,b) => a.n - b.n);
+      state.s3Feedback = { ok: true, text: n + ' оқушыға арналған дерек тіркелді!' };
+      playSound('click'); saveState(); render();
+    }
+
+    function finish3D() {
+      if (state.experiments.length < 3 && !state.demoMode) {
+        state.s3Feedback = { ok: false, text: 'Кемінде 3 түрлі жағдайды зерттеп, тіркеуің қажет!' };
+        playSound('error'); render(); return;
+      }
+      completeStage(3);
+      state.s3Feedback = { ok: true, text: 'Керемет зерттеу! +20 XP берілді!' };
+      render();
+    }
+
+    function render3D() {
+      if (!state.labUnlocked && !state.demoMode) {
+        return `
+        <div class="flex justify-between items-center mb-3">
+          <div><span class="text-xs" style="color:#ec4899;font-weight:900;">3D • ВИРТУАЛДЫ ЗЕРТХАНА</span><h2 style="font-size:1.9rem;font-weight:900;">Динамикалық зерттеу</h2></div>
+          <button class="btn btn-sm" onclick="nav('map')">← Картаға оралу</button>
+        </div>
+        <div class="card" style="border-color:rgba(236,72,153,0.55);">
+          <div style="color:#f472b6;font-weight:900;margin-bottom:8px;">💬 ЖАҢА ХАБАРЛАМА!</div>
+          <p style="font-size:1.1rem;">Өкінішке қарай, <strong>екі оқушы</strong> саяхатқа бара алмайтын болды. Енді саяхатқа <strong style="color:#22d3ee;">20 оқушы</strong> қатысады.</p>
+          <p class="mt-2" style="font-size:1.25rem;font-weight:900;color:#fde047;">Енді әр оқушы қанша ақша төлеуі керек?</p>
+          <div class="grid-3 mt-3">
+            ${[['decrease','Шығын азаяды'],['same','Шығын өзгермейді'],['increase','Шығын көбейеді']].map(([k,l]) => `
+              <button class="btn" style="padding:14px;${state.prediction===k?'border-color:#22d3ee;background:rgba(34,211,238,0.22);':''}" onclick="state.prediction='${k}';render();">${l}</button>
+            `).join('')}
+          </div>
+          <div class="mt-3">
+            <div class="text-sm mb-1" style="font-weight:700;">Неліктен? (өз болжамыңды жаз)</div>
+            <textarea rows="2" oninput="state.predictionReason=this.value;" placeholder="Қысқаша түсіндіріп жаз...">${escapeHtml(state.predictionReason)}</textarea>
+          </div>
+          <button class="btn btn-primary mt-3" ${!state.prediction?'disabled':''} onclick="state.labUnlocked=true;playSound('success');render();">Болжамды тіркеп, зертхананы ашу →</button>
+        </div>`;
+      }
+
+      const n = state.studentCount;
+      const fare = BUS_COST / n;
+      const per = fare + TICKET_COST;
+      const total = BUS_COST + TICKET_COST * n;
+      const diff = per - 4000;
+
+      return `
+      <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
+        <div><span class="text-xs" style="color:#ec4899;font-weight:900;">3D • ВИРТУАЛДЫ ЗЕРТХАНА</span><h2 style="font-size:1.9rem;font-weight:900;">Динамикалық зерттеу</h2></div>
+        <button class="btn btn-sm" onclick="nav('map')">← Картаға оралу</button>
+      </div>
+
+      <div class="grid-2 mb-3">
+        <div class="card">
+          <div class="flex justify-between items-center mb-2">
+            <h3 style="font-weight:900;">Автобус салоны (30 орын)</h3>
+            <span class="pill" style="background:rgba(34,211,238,0.2);color:#67e8f9;font-size:1rem;">${n} оқушы</span>
+          </div>
+          <input type="range" min="1" max="30" value="${n}" oninput="state.studentCount=Number(this.value);render();" />
+          <div class="flex flex-wrap gap-2 mt-2 mb-3">
+            ${[22,20,15,24,30].map(v => `<button class="btn btn-sm" style="${n===v?'background:#22d3ee;color:#160326;':''}" onclick="state.studentCount=${v};playSound('click');render();">${v} оқушы</button>`).join('')}
+          </div>
+          <div class="seats-grid">
+            ${Array.from({length:30}).map((_,i) => `<div class="seat ${i<n?'seat-on':'seat-off'}">${i+1}</div>`).join('')}
+          </div>
+          <button class="btn btn-cyan mt-3" style="width:100%;" onclick="recordExp()">🪙 Тәжірибені тіркеу (${state.experiments.length}/3)</button>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          <div class="grid-2" style="gap:10px;">
+            <div class="card" style="padding:14px;border-color:rgba(253,224,71,0.45);">
+              <div class="text-xs" style="color:#fde047;font-weight:800;">Жол ақысы (1 оқушы)</div>
+              <div style="font-size:1.55rem;font-weight:900;">${fmt(fare)} ₸</div>
+            </div>
+            <div class="card" style="padding:14px;border-color:rgba(34,211,238,0.5);">
+              <div class="text-xs" style="color:#22d3ee;font-weight:800;">Бір оқушы шығыны</div>
+              <div style="font-size:1.55rem;font-weight:900;color:#22d3ee;">${fmt(per)} ₸</div>
+            </div>
+            <div class="card" style="padding:14px;">
+              <div class="text-xs muted" style="font-weight:800;">Сынып бюджеті</div>
+              <div style="font-size:1.35rem;font-weight:900;">${fmt(total)} ₸</div>
+            </div>
+            <div class="card" style="padding:14px;border-color:${diff>0?'#f472b6':diff<0?'#34d399':'rgba(255,255,255,0.2)'};">
+              <div class="text-xs muted" style="font-weight:800;">22 оқушыдан айырма</div>
+              <div style="font-size:1.35rem;font-weight:900;">${diff>0?'+':''}${fmt(diff)} ₸</div>
+            </div>
+          </div>
+          <div class="card" style="padding:14px;">
+            <div class="text-xs mb-1" style="font-weight:800;">X: Оқушылар саны • Y: 1 оқушы төлейтін ақша (₸)</div>
+            ${lineChartSVG(n)}
+          </div>
+        </div>
+      </div>
+
+      ${state.s3Feedback ? `<div class="feedback ${state.s3Feedback.ok?'feedback-ok':'feedback-err'} mb-3">${state.s3Feedback.text}</div>` : ''}
+
+      ${state.experiments.length ? `
+      <div class="card mb-3" style="overflow-x:auto;">
+        <h3 class="mb-2" style="font-weight:900;">Тіркелген тәжірибелер кестесі</h3>
+        <table class="data-table">
+          <thead><tr><th>Оқушы саны</th><th>Жол ақысы</th><th>Билет</th><th>1 оқушы шығыны</th><th>Сынып бюджеті</th><th>Айырмашылық</th></tr></thead>
+          <tbody>
+            ${state.experiments.map(ex => `<tr>
+              <td><strong>${ex.n}</strong></td><td>${fmt(ex.fare)} ₸</td><td>${fmt(ex.ticket)} ₸</td>
+              <td style="color:#22d3ee;font-weight:800;">${fmt(ex.per)} ₸</td><td>${fmt(ex.total)} ₸</td>
+              <td style="color:${ex.diff>0?'#f472b6':ex.diff<0?'#34d399':'#fff'};font-weight:800;">${ex.diff>0?'+':''}${fmt(ex.diff)} ₸</td>
+            </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>` : ''}
+
+      <div class="card">
+        <div class="mb-2" style="font-weight:900;">Сенің бастапқы болжамың расталды ма? Қандай заңдылықты байқадың?</div>
+        <textarea rows="2" oninput="state.s3Reflection=this.value;" placeholder="Ойыңды осында жаз...">${escapeHtml(state.s3Reflection)}</textarea>
+        <div class="flex flex-wrap justify-between gap-2 mt-3">
+          <button class="btn btn-cyan" onclick="finish3D()">3D кезеңін аяқтау (+20 XP)</button>
+          ${(state.completed[3] || state.demoMode) ? `<button class="btn btn-success" onclick="nav('4d')">4D кезеңіне өту →</button>` : ''}
+        </div>
+      </div>`;
+    }
+
+    // --- 4D ---
+    function submit4D() {
+      state.s4Sent = true;
+      completeStage(4);
+      render();
+    }
+    function render4D() {
+      const simPer = state.s4SimBusCost / 20 + 1000;
+      const simOk = simPer <= 4000;
+      return `
+      <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
+        <div><span class="text-xs" style="color:#fde047;font-weight:900;">4D • ҚАРЖЫЛЫҚ САУАТТЫЛЫҚ</span><h2 style="font-size:1.9rem;font-weight:900;">Дәлелді шешім</h2></div>
+        <button class="btn btn-sm" onclick="nav('map')">← Картаға оралу</button>
+      </div>
+      <div class="card mb-3" style="background:rgba(168,85,247,0.18);">
+        <strong>Сынып жетекшісі:</strong> «Автобустың бағасы өзгерген жоқ. Музей билетінің бағасы да өзгерген жоқ. Неліктен әр оқушы 300 теңге артық төлеуі керек?»
+      </div>
+      <div class="grid-2">
+        <div class="card" style="display:flex;flex-direction:column;gap:10px;">
+          <h3 style="font-weight:900;">Дәлелді жауап</h3>
+          <div class="grid-3" style="gap:8px;">
+            <input type="text" placeholder="Алғашқы (₸)" value="${escapeHtml(state.s4Initial)}" oninput="state.s4Initial=this.value;" />
+            <input type="text" placeholder="Жаңа (₸)" value="${escapeHtml(state.s4New)}" oninput="state.s4New=this.value;" />
+            <input type="text" placeholder="Айырма (₸)" value="${escapeHtml(state.s4Diff)}" oninput="state.s4Diff=this.value;" />
+          </div>
+          <textarea rows="2" placeholder="Өзгерістің себебі..." oninput="state.s4Reason=this.value;">${escapeHtml(state.s4Reason)}</textarea>
+          <textarea rows="2" placeholder="Менің ұсынысым (өмірлік шешім)..." oninput="state.s4Proposal=this.value;">${escapeHtml(state.s4Proposal)}</textarea>
+          <button class="btn btn-primary" onclick="submit4D()">📨 Жауапты жіберу</button>
+          ${state.s4Sent ? `<div class="feedback feedback-ok">Жауап сәтті сақталды және жіберілді! (+20 XP)</div>` : ''}
+        </div>
+        <div class="card" style="border-color:rgba(253,224,71,0.45);">
+          <h3 class="mb-2" style="font-weight:900;">20 оқушыға 4000 ₸ лимит симуляторы</h3>
+          <div class="flex justify-between text-sm mb-1"><span>Автобус жалдау бағасы:</span><strong style="color:#fde047;">${fmt(state.s4SimBusCost)} ₸</strong></div>
+          <input type="range" min="40000" max="80000" step="1000" value="${state.s4SimBusCost}" oninput="state.s4SimBusCost=Number(this.value);render();" />
+          <div class="feedback mt-3 ${simOk?'feedback-ok':'feedback-err'}" style="flex-direction:column;align-items:flex-start;">
+            <span class="text-xs">20 оқушыға шаққанда 1 оқушы төлейді:</span>
+            <span style="font-size:1.8rem;font-weight:900;color:#fff;">${fmt(simPer)} ₸</span>
+            <span class="text-xs">${simOk ? 'Шарт орындалды (4 000 ₸-ден аспайды)!' : '4 000 ₸ лимиттен асып кетті.'}</span>
+          </div>
+          ${(state.completed[4] || state.demoMode) ? `<button class="btn btn-success mt-3" style="width:100%;" onclick="nav('5d')">5D Бурабайға жету →</button>` : ''}
+        </div>
+      </div>`;
+    }
+
+    // --- 5D ---
+    function render5D() {
+      return `
+      <div class="card mb-3" style="text-align:center;background:linear-gradient(90deg,rgba(8,145,178,0.35),rgba(126,34,206,0.35),rgba(219,39,119,0.35));border-color:#22d3ee;">
+        <span class="badge-top">5D • БУРАБАЙ АЯЛДАМАСЫ</span>
+        <h2 style="font-size:2.2rem;font-weight:900;margin-top:8px;">Саяхат сәтті аяқталды!</h2>
+        <p class="muted">Өз болжамың мен тәжірибе нәтижесін салыстырып, рефлексия жаз.</p>
+      </div>
+      <div class="card" style="display:flex;flex-direction:column;gap:12px;">
+        ${[
+          ['ref1','Алғашында мен ... деп ойладым.'],
+          ['ref2','Тәжірибе нәтижесінде ...'],
+          ['ref3','Менің болжамым ...'],
+          ['ref4','Енді мен электрондық кестені ...'],
+          ['ref5','Бұл білім маған өмірде ...']
+        ].map(([k,l]) => `
+          <div>
+            <div class="text-sm mb-1" style="color:#67e8f9;font-weight:800;">${l}</div>
+            <input type="text" value="${escapeHtml(state[k])}" oninput="state['${k}']=this.value;" placeholder="Сөйлемді аяқта..." />
+          </div>
+        `).join('')}
+        <div style="border-top:1px solid rgba(255,255,255,0.12);padding-top:14px;">
+          <div style="font-size:1.1rem;font-weight:900;color:#fde047;margin-bottom:8px;">Бүгінгі алған білімің өмірде не үшін қажет?</div>
+          <textarea rows="3" oninput="state.lifeAnswer=this.value;" placeholder="Қорытынды ойыңды жаз...">${escapeHtml(state.lifeAnswer)}</textarea>
+        </div>
+        <button class="btn btn-primary" style="padding:15px;" onclick="completeStage(5);nav('results');">Рефлексияны аяқтау және марапаттарды алу (+20 XP)</button>
+      </div>`;
+    }
+
+    // --- НӘТИЖЕЛЕР ---
+    function renderResults() {
+      const s = state.teacherScores;
+      const total = Number(s.d1)+Number(s.d2)+Number(s.d3)+Number(s.d4)+Number(s.d5);
+      return `
+      <div class="card mb-3" style="text-align:center;border-color:rgba(253,224,71,0.55);">
+        <div style="font-size:3.5rem;">🏆</div>
+        <h2 style="font-size:2rem;font-weight:900;">Құттықтаймыз, ${escapeHtml(state.playerName || 'Саяхатшы')}!</h2>
+        <div class="flex flex-wrap justify-center gap-3 mt-2">
+          <span class="pill" style="border-color:#22d3ee;color:#67e8f9;">Прогресс: ${getProgress()}%</span>
+          <span class="pill" style="border-color:#fde047;color:#fde047;">Ойындық XP: ${state.xp} / 100</span>
+        </div>
+      </div>
+
+      <div class="grid-5 mb-3">
+        ${STAGES.map(st => `
+          <div class="card" style="text-align:center;padding:16px;border-color:${state.completed[st.id]?'#34d399':'rgba(255,255,255,0.1)'};opacity:${state.completed[st.id]?1:0.5};">
+            <div style="font-size:2rem;">${state.completed[st.id]?'🏅':'🔒'}</div>
+            <div class="text-xs" style="font-weight:900;">${st.code}</div>
+            <div style="font-weight:800;font-size:0.9rem;">${st.badge}</div>
+          </div>
+        `).join('')}
+      </div>
+
+      <div class="card mb-3">
+        <div class="flex flex-wrap justify-between items-center gap-2 mb-2">
+          <h3 style="font-weight:900;">Мұғалімге арналған 10 балдық бағалау рубрикасы</h3>
+          <button class="btn btn-outline btn-sm no-print" onclick="window.print()">🖨 PDF / Басып шығару</button>
+        </div>
+        <table class="data-table">
+          <thead><tr><th>Кезең</th><th>Дескриптор</th><th>Балл</th></tr></thead>
+          <tbody>
+            <tr><td>1D. Дереккөзді түсіну</td><td>Ортақ және жеке шығындарды ажыратады</td><td>${s.d1} / 2</td></tr>
+            <tr><td>2D. Есептеу</td><td>Excel формулаларын дұрыс жазады</td><td>${s.d2} / 2</td></tr>
+            <tr><td>3D. Зерттеу</td><td>Кемінде 3 жағдайды зерттеп, заңдылықты сипаттайды</td><td>${s.d3} / 2</td></tr>
+            <tr><td>4D. Шешімді дәлелдеу</td><td>Өмірлік шешімді есеппен дәлелдейді</td><td>${s.d4} / 2</td></tr>
+            <tr><td>5D. Рефлексия</td><td>Өмірлік маңызын тұжырымдайды</td><td>${s.d5} / 2</td></tr>
+          </tbody>
+        </table>
+        <div style="text-align:right;font-weight:900;color:#fde047;margin-top:10px;">Академиялық баға: ${total} / 10 балл</div>
+      </div>
+
+      <div class="flex flex-wrap justify-between gap-2 no-print">
+        <button class="btn" onclick="nav('map')">← Картаға оралу</button>
+        <button class="btn btn-amber" onclick="resetAll()">🔄 Қайта бастау</button>
+      </div>`;
+    }
+
+    // --- МҰҒАЛІМ ПАНЕЛІ ---
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `PISA_5D_${(state.playerName || 'oqushy').replace(/\s+/g,'_')}.json`;
+      a.click();
+    }
+    function importJSON(ev) {
+      const f = ev.target.files?.[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          Object.assign(state, JSON.parse(String(r.result)), { screen: 'teacher' });
+          playSound('success'); saveState(); render();
+        } catch (e) { playSound('error'); }
+      };
+      r.readAsText(f);
+    }
+    function resetAll() {
+      localStorage.removeItem('pisa_digital_5d_html_v1');
+      location.reload();
+    }
+
+    function renderTeacher() {
+      const s = state.teacherScores;
+      const total = Number(s.d1)+Number(s.d2)+Number(s.d3)+Number(s.d4)+Number(s.d5);
+      return `
+      <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
+        <div><h2 style="font-size:1.9rem;font-weight:900;">🛡 Мұғалім панелі</h2><p class="muted text-sm">Деректер localStorage-те сақталады.</p></div>
+        <div class="flex flex-wrap gap-2">
+          <button class="btn btn-outline btn-sm" onclick="exportJSON()">⬇ JSON экспорт</button>
+          <label class="btn btn-sm" style="cursor:pointer;">⬆ JSON импорт <input type="file" accept="application/json" style="display:none;" onchange="importJSON(event)"/></label>
+          <button class="btn btn-sm" onclick="nav('home')">← Басты бет</button>
+        </div>
+      </div>
+
+      <div class="grid-3 mb-3">
+        <div class="card"><div class="text-xs muted">Оқушы</div><div style="font-size:1.3rem;font-weight:900;">${escapeHtml(state.playerName || 'Көрсетілмеген')}</div></div>
+        <div class="card"><div class="text-xs muted">XP / Қателер</div><div style="font-size:1.3rem;font-weight:900;color:#fde047;">${state.xp} XP • ${state.errorCount} қате</div></div>
+        <div class="card"><div class="text-xs muted">Академиялық баға</div><div style="font-size:1.3rem;font-weight:900;color:#34d399;">${total} / 10</div></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card text-sm" style="display:flex;flex-direction:column;gap:8px;">
+          <h3 style="font-weight:900;font-size:1.1rem;">Оқушы жауаптары</h3>
+          <div><strong>Болжам:</strong> ${escapeHtml(state.prediction || '—')} (${escapeHtml(state.predictionReason || '—')})</div>
+          <div><strong>Excel:</strong> B5=${escapeHtml(state.formulas.B5||'—')}, B6=${escapeHtml(state.formulas.B6||'—')}, B7=${escapeHtml(state.formulas.B7||'—')}</div>
+          <div><strong>Зертхана тәжірибелері:</strong> ${state.experiments.length} жағдай</div>
+          <div><strong>4D Шешім:</strong> ${escapeHtml(state.s4Reason || '—')} / ${escapeHtml(state.s4Proposal || '—')}</div>
+          <div><strong>5D Қорытынды:</strong> ${escapeHtml(state.lifeAnswer || '—')}</div>
+        </div>
+        <div class="card" style="display:flex;flex-direction:column;gap:10px;">
+          <h3 style="font-weight:900;font-size:1.1rem;">Қолмен бағалау (0–2 балл)</h3>
+          ${[['d1','1D. Дереккөзді түсіну'],['d2','2D. Есептеу'],['d3','3D. Зерттеу'],['d4','4D. Шешімді дәлелдеу'],['d5','5D. Рефлексия']].map(([k,t]) => `
+            <div class="flex justify-between items-center">
+              <span class="text-sm">${t}</span>
+              <input type="number" min="0" max="2" value="${s[k]}" style="width:72px;text-align:center;" oninput="state.teacherScores['${k}']=Math.max(0,Math.min(2,Number(this.value)));saveState();render();" />
+            </div>
+          `).join('')}
+        </div>
+      </div>`;
+    }
+
+    function render() {
+      renderHUD();
+      const el = document.getElementById('app');
+      const map = {
+        home: renderHome, mission: renderMission, map: renderMap,
+        '1d': render1D, '2d': render2D, '3d': render3D, '4d': render4D, '5d': render5D,
+        results: renderResults, teacher: renderTeacher
+      };
+      el.innerHTML = (map[state.screen] || renderHome)();
+    }
+
+    loadState();
+    render();
+  </script>
+</body>
+</html>
